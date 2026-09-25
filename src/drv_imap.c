@@ -2389,6 +2389,9 @@ static sasl_callback_t sasl_callbacks[] = {
 	{ SASL_CB_USER,     NULL, NULL },
 	{ SASL_CB_AUTHNAME, NULL, NULL },
 	{ SASL_CB_PASS,     NULL, NULL },
+#ifdef SASL_CB_OAUTH2_BEARER_TOKEN  // Apple SASL
+	{ SASL_CB_OAUTH2_BEARER_TOKEN, NULL, NULL },
+#endif
 	{ SASL_CB_LIST_END, NULL, NULL }
 };
 
@@ -2406,6 +2409,9 @@ process_sasl_interact( sasl_interact_t *interact, imap_server_conf_t *srvc )
 			val = ensure_user( srvc );
 			break;
 		case SASL_CB_PASS:
+#ifdef SASL_CB_OAUTH2_BEARER_TOKEN
+		case SASL_CB_OAUTH2_BEARER_TOKEN:
+#endif
 			val = ensure_password( srvc );
 			break;
 		default:
