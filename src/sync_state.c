@@ -306,7 +306,7 @@ load_state( sync_vars_t *svars )
 				switch ((c = buf[0])) {
 				case '#':
 					tn = 0;
-					bad = (sscanf( buf + 2, "%u %u %n", &t1, &t2, &tn ) < 2) || !tn || (ll - (uint)tn != TUIDL + 2);
+					bad = (sscanf( buf + 2, "%u %u", &t1, &t2 ) < 2) || (ll != TUIDL + 2 + snprintf( NULL, 0, "%u %u", t1, t2 ));
 					break;
 				case 'N':
 				case 'F':

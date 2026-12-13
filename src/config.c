@@ -446,11 +446,15 @@ load_config( const char *where )
 	if (!where) {
 		int path_len, path_len2;
 		const char *config_home = getenv( "XDG_CONFIG_HOME" );
-		if (config_home)
-			nfsnprintf( path, sizeof(path), "%s/%nisyncrc", config_home, &path_len );
-		else
-			nfsnprintf( path, sizeof(path), "%s/.config/%nisyncrc", Home, &path_len );
-		nfsnprintf( path2, sizeof(path2), "%s/%n.mbsyncrc", Home, &path_len2 );
+		if (config_home) {
+			path_len = nfsnprintf( path, sizeof(path), "%s/", config_home );
+			nfsnprintf( path + path_len, sizeof(path) - path_len, "isyncrc" );
+		} else {
+			path_len = nfsnprintf( path, sizeof(path), "%s/.config/", Home );
+			nfsnprintf( path + path_len, sizeof(path) - path_len, "isyncrc" );
+		}
+		path_len2 = nfsnprintf( path2, sizeof(path2), "%s/", Home );
+		nfsnprintf( path2 + path_len2, sizeof(path2) - path_len2, ".mbsyncrc" );
 		struct stat st;
 		int ex = !lstat( path, &st );
 		int ex2 = !lstat( path2, &st );
@@ -466,7 +470,8 @@ load_config( const char *where )
 	} else {
 		const char *sl = strrchr( where, '/' );
 		if (!sl) {
-			nfsnprintf( path, sizeof(path), "./%n%s", &cfile.path_len, where );
+			cfile.path_len = nfsnprintf( path, sizeof(path), "./" );
+			nfsnprintf( path + cfile.path_len, sizeof(path) - cfile.path_len, "%s", where );
 			cfile.file = path;
 		} else {
 			cfile.path_len = sl - where + 1;
